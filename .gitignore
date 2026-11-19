@@ -1,0 +1,29 @@
+# Python environments
+.venv/
+.venv-directml/
+venv/
+__pycache__/
+*.pyc
+
+# MRI datasets
+data/
+data_clean/
+
+# Generated results and model checkpoints
+outputs/
+outputs_*/
+*.pt
+*.pth
+*.joblib
+
+# Generated audit/review files
+duplicate_review/
+near_duplicate_candidates.csv
+
+# Editor files
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
