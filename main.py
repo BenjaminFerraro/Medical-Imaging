@@ -266,8 +266,21 @@ def main():
     )      
     device=torch_directml.device()
     print('Device:',device,flush=True)
-    cnn,cnn_time=train_cnn(train,val,args.size,args.epochs,args.batch_size,args.lr,device,args.out,args.workers)
-    svm,svm_time=train_svm(train,val,args.size,args.out,args.seed)
+    cnn_path = args.out / 'cnn.pt'
+    svm_path = args.out / 'hog_svm.joblib'
+    if cnn_path.exists() and svm_path.exists():
+        print('Loading trained models...')
+        cnn = CNN().to(device)
+        checkpoint = torch.load(cnn_path, map_location = 'cpu', weights_only = True)
+        cnn.load_state_dict(checkpoint)
+        cnn.eval()
+        svm = joblib.load(svm_path)
+        print('CNN and HOG + SVM models loaded.')
+        cnn_time = 0.0
+        svm_time = 0.0
+    else:
+        cnn,cnn_time=train_cnn(train,val,args.size,args.epochs,args.batch_size,args.lr,device,args.out,args.workers)
+        svm,svm_time=train_svm(train,val,args.size,args.out,args.seed)
     # Time prediction on the same test partition, excluding image loading for SVM feature extraction
     test_loader=DataLoader(MRIDataset(test,args.size),batch_size=args.batch_size,num_workers=args.workers)
     if device.type=='cuda':torch.cuda.synchronize()
